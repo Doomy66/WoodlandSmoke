@@ -1,5 +1,5 @@
 """
-Builds the hunter and the animals in Blender and exports them as skinned glTF.
+Builds the animals in Blender and exports them as skinned glTF.
 
 Run headless:
     blender -b --factory-startup --python tools/blender/build_characters.py -- public/models [--preview DIR]
@@ -52,93 +52,6 @@ def sides(prefix, fn):
     for s, tag in ((-1, "L"), (1, "R")):
         out.update(fn(s, tag))
     return out
-
-
-# ---------------------------------------------------------------- the hunter
-
-def hunter():
-    joints = [
-        # name, parent, position, weighting segments, limb radius
-        ("hips", None, (0, 0.95, 0), [((0, 0.84, 0), (0, 1.0, 0))], 0.165),
-        ("torso", "hips", (0, 0.95, 0), [((0, 1.0, 0), (0, 1.5, 0))], 0.175),
-        ("head", "torso", (0, 1.59, 0), [((0, 1.58, 0), (0, 1.84, 0))], 0.1),
-    ]
-    for s, t in ((-1, "L"), (1, "R")):
-        joints += [
-            ("leg" + t, "hips", (s * 0.095, 0.93, 0), [((s * 0.095, 0.93, 0), (s * 0.095, 0.48, 0))], 0.09),
-            ("knee" + t, "leg" + t, (s * 0.095, 0.48, 0),
-             [((s * 0.095, 0.48, 0), (s * 0.095, 0.08, 0)), ((s * 0.095, 0.06, 0), (s * 0.095, 0.03, -0.15))], 0.064),
-            ("shoulder" + t, "torso", (s * 0.235, 1.47, 0), [((s * 0.235, 1.47, 0), (s * 0.235, 1.19, 0))], 0.06),
-            ("elbow" + t, "shoulder" + t, (s * 0.235, 1.19, 0), [((s * 0.235, 1.19, 0), (s * 0.235, 0.8, -0.01))], 0.047),
-        ]
-
-    nodes = {
-        "pelvis": (0, 0.93, 0, 0.165, 0.125),
-        "waist": (0, 1.07, 0, 0.15, 0.115),
-        "chest": (0, 1.28, -0.005, 0.175, 0.13),
-        "shoulders": (0, 1.44, 0.01, 0.18, 0.115),
-        "neck0": (0, 1.53, 0.01, 0.068, 0.068),
-        "neck1": (0, 1.6, 0.0, 0.058, 0.06),
-        "jaw": (0, 1.665, -0.012, 0.07, 0.078),
-        "head": (0, 1.73, 0.0, 0.092, 0.105),
-        "crown": (0, 1.81, 0.006, 0.066, 0.074),
-    }
-    edges = [("pelvis", "waist"), ("waist", "chest"), ("chest", "shoulders"), ("shoulders", "neck0"),
-             ("neck0", "neck1"), ("neck1", "jaw"), ("jaw", "head"), ("head", "crown")]
-    for s, t in ((-1, "L"), (1, "R")):
-        nodes.update({
-            "delt" + t: (s * 0.2, 1.45, 0.0, 0.07, 0.07),
-            "shoulder" + t: (s * 0.235, 1.4, 0.0, 0.064, 0.064),
-            "elbow" + t: (s * 0.235, 1.19, 0, 0.052, 0.052),
-            "wrist" + t: (s * 0.235, 0.95, 0, 0.04, 0.036),
-            "hand" + t: (s * 0.235, 0.87, -0.01, 0.042, 0.028),
-            "finger" + t: (s * 0.235, 0.8, -0.012, 0.03, 0.02),
-            "hip" + t: (s * 0.095, 0.9, 0, 0.098, 0.1),
-            "knee" + t: (s * 0.095, 0.48, 0, 0.066, 0.068),
-            "calf" + t: (s * 0.095, 0.3, 0.012, 0.066, 0.072),
-            "ankle" + t: (s * 0.095, 0.09, 0.0, 0.054, 0.056),
-            "toe" + t: (s * 0.095, 0.035, -0.16, 0.05, 0.034),
-        })
-        edges += [("shoulders", "delt" + t), ("delt" + t, "shoulder" + t), ("shoulder" + t, "elbow" + t), ("elbow" + t, "wrist" + t),
-                  ("wrist" + t, "hand" + t), ("hand" + t, "finger" + t),
-                  ("pelvis", "hip" + t), ("hip" + t, "knee" + t), ("knee" + t, "calf" + t),
-                  ("calf" + t, "ankle" + t), ("ankle" + t, "toe" + t)]
-
-    skin = hexrgb(0xB4806A)
-    hair = hexrgb(0x17120E)
-    beard = hexrgb(0x2A1D14)
-    jerkin = hexrgb(0x1F1915)
-    tunic = hexrgb(0x30352C)
-    leather = hexrgb(0x4A3120)
-    bracer = hexrgb(0x3A2616)
-    trousers = hexrgb(0x2C2620)
-    boots = hexrgb(0x1C1612)
-
-    def colour(x, y, z):
-        arm = abs(x) > 0.185 and 0.78 < y < 1.5
-        if y > 1.54 and not arm:
-            if y > 1.775 or (z > 0.02 and y > 1.64):
-                return hair
-            if z < -0.04 and y < 1.7 and y > 1.6:
-                return beard
-            return skin
-        if arm:
-            if y < 0.935:
-                return leather
-            if x < 0 and y < 1.1:
-                return bracer
-            return tunic
-        if y > 1.09:
-            return jerkin
-        if y > 1.0:
-            return leather
-        if y > 0.8 and abs(x) < 0.2:
-            return tunic
-        if y < 0.36:
-            return boots
-        return trousers
-
-    return dict(joints=joints, nodes=nodes, edges=edges, colour=colour, subdiv=2, roughness=0.85)
 
 
 # ---------------------------------------------------------------- red deer
@@ -324,7 +237,6 @@ def rabbit():
 
 
 CHARACTERS = {
-    "hunter": hunter(),
     "stag": deer(True),
     "hind": deer(False),
     "boar": boar(),
@@ -511,19 +423,11 @@ def pose_test(name, rig):
     def bend(n, x=0.0, z=0.0):
         if n in pb:
             pb[n].rotation_euler = (x, 0, z)
-    if name == "hunter":
-        bend("legL", 0.6)
-        bend("kneeL", 1.0)
-        bend("legR", -0.4)
-        bend("shoulderL", 1.3)
-        bend("elbowR", 1.2)
-        bend("torso", 0.25)
-    else:
-        bend("neck", 1.0)
-        bend("leg0", 0.5)
-        bend("lower0", 0.9)
-        bend("leg2", -0.5)
-        bend("lower2", -0.7)
+    bend("neck", 1.0)
+    bend("leg0", 0.5)
+    bend("lower0", 0.9)
+    bend("leg2", -0.5)
+    bend("lower2", -0.7)
     bpy.context.view_layer.update()
 
 

@@ -1,0 +1,7 @@
+The woodsman's body, hair, beard and animation clips are by Quaternius (https://quaternius.com),
+released under CC0 1.0 Universal (public domain):
+  - Universal Base Characters [Standard]: Superhero_Male body, Hair_SimpleParted, Hair_Beard
+  - Universal Animation Library [Standard]: Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Crouch_Idle_Loop,
+    Crouch_Fwd_Loop
+They are packed by tools/build-woodsman.mjs from Sworn Steel's assets/fighters.js, where textures
+are already resized and finger tracks removed.

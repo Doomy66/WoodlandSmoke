@@ -1,6 +1,7 @@
 import { Game } from "./game";
 import { photosReady, preloadPhotos } from "./world/photo";
 import { loadSkins } from "./characters/skins";
+import { loadWoodsman } from "./characters/rig";
 import "./hud/style.css";
 
 declare const __APP_VERSION__: string;
@@ -29,8 +30,8 @@ byId("tip").textContent = TIPS[Math.floor(Math.random() * TIPS.length)]!;
 // Let the loading text paint before the wood is grown.
 setTimeout(async () => {
   preloadPhotos();
-  await loadSkins();
   try {
+    await Promise.all([loadSkins(), loadWoodsman()]);
     const game = new Game(byId("game"), { title, pause: byId("pause"), pauseScore: byId("pause-score") });
     game.start();
     if (import.meta.env.DEV) (window as unknown as { game: Game }).game = game;

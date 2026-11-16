@@ -4,11 +4,12 @@ A third-person hunting game in the browser. You are a woodsman with a longbow
 and a quiver of twelve arrows, in a misty wood full of red deer, wild boar and
 rabbits that can see you, hear you and smell you.
 
-The trees and every sound are made in code. The hunter and the animals are
-built in Blender by a script (see below) and loaded as skinned models from
-`public/models`. The ground, oak and spruce bark and rock surfaces are
-photographed textures from [Poly Haven](https://polyhaven.com), released CC0
-into the public domain, in `public/textures`.
+The trees and every sound are made in code. The hunter is a
+[Quaternius](https://quaternius.com) character with captured animation, and the
+animals are built in Blender by a script; both are explained below. The ground,
+oak and spruce bark and rock surfaces are photographed textures from
+[Poly Haven](https://polyhaven.com), released CC0 into the public domain, in
+`public/textures`.
 
 ## Play
 
@@ -34,7 +35,8 @@ you play; press Esc to pause.
 | Mute | M |
 
 The camera follows from behind. At a walk the hunter stalks, low on bent
-knees with the bow held ready; hold Shift and he runs, loudly.
+knees with the bow held ready; hold Shift and he runs, loudly. Raise the bow
+and he turns side-on to the mark and draws the string back to his jaw.
 
 ## The HUD
 
@@ -83,19 +85,56 @@ Add `?seed=` and a number to the address to grow a different wood.
 
 ## The models
 
-`tools/blender/build_characters.py` builds the hunter, stag, hind, boar and
-rabbit. Each body is grown from a skin skeleton (points with radii, joined by
-edges) using Blender's Skin and Subdivision modifiers, rigged with bones at
-the game's own joint positions, weighted, painted and exported as `.glb`. The
-game keeps animating its joints in code; each model's bones follow them. To
-rebuild after changing the script (Blender 5.2):
+### The hunter
+
+The woodsman is the male body from Quaternius's Universal Base Characters,
+with a beard and hair from the same pack, animated with idle, walk, jog and
+crouch clips from the Universal Animation Library. All are CC0. The way he is
+put together comes from Sworn Steel:
+
+- **Clips layered by hand.** Each frame the clips are sampled bone by bone
+  and blended: standing, walking, stalking (a walk partway into a crouch),
+  creeping and running, by speed. One stride phase drives them all, each clip
+  lined up on its own left footfall, and it advances by ground covered so the
+  feet don't slide. The legs turn toward the way he moves and walk backward
+  in reverse, and a change of direction fades from a snapshot of the pose.
+- **IK on top.** The chest twists and leans toward the aim and the head
+  follows the camera. Two-bone IK puts the bow hand out along the line of
+  sight and the string hand on the string, drawing it back to the jaw, with
+  the forearm taking the roll so the wrists don't corkscrew. At a stalk the
+  same solver holds the bow low and ready across the body.
+- **Clothes cut from the body.** Trousers, tunic, jerkin, boots, belt, bracer
+  and glove are offset copies of parts of the body's own surface, picked by
+  the bone that drives each vertex. They keep the body's skin weights, so they
+  bend exactly with it, and are smoothed so they drape over the muscles. The
+  tunic's hem is Verlet cloth pinned at the belt, kept out of the legs; the
+  ponytail swings the same way.
+- **Detail without textures.** Wool, leather, wood and hair have a procedural
+  bump and colour grain computed in the mesh's rest space, so it moves with
+  the skin.
+
+`public/models/woodsman` holds the packed files. To rebuild them from the copy
+in Sworn Steel (which keeps textures resized and finger tracks out):
+
+```bash
+node tools/build-woodsman.mjs ../sworn-steel/assets/fighters.js
+```
+
+### The animals
+
+`tools/blender/build_characters.py` builds the stag, hind, boar and rabbit.
+Each body is grown from a skin skeleton (points with radii, joined by edges)
+using Blender's Skin and Subdivision modifiers, rigged with bones at the
+game's own joint positions, weighted, painted and exported as `.glb`. The game
+keeps animating its joints in code; each model's bones follow them. To rebuild
+after changing the script (Blender 5.2):
 
 ```bash
 blender -b --factory-startup --python tools/blender/build_characters.py -- public/models
 ```
 
 Add `--preview DIR` to render side, front and three-quarter views of each,
-posed and at rest, or name characters (`hunter stag`) to build only those.
+posed and at rest, or name animals (`stag boar`) to build only those.
 
 ## Development
 

@@ -35,6 +35,8 @@ export class Player implements Hunter {
   speed = 0;
   /** Speed along the way the body faces; negative stepping backward. */
   forwardSpeed = 0;
+  /** Speed to the body's right; negative stepping left. */
+  sideSpeed = 0;
   inCover = false;
   inWater = false;
   /** 0..1, how loud the hunter is being, smoothed for the HUD. */
@@ -86,7 +88,12 @@ export class Player implements Hunter {
     if (faceCamera) this.yaw = dampAngle(this.yaw, cameraYaw, 10, dt);
     else if (this.speed > 0.3) this.yaw = dampAngle(this.yaw, yawOf(this.velocity.x, this.velocity.z), 8, dt);
     const facing = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw) };
-    this.forwardSpeed = (this.velocity.x * facing.x + this.velocity.z * facing.z) >= -0.1 ? this.speed : -this.speed;
+    // Split the ground actually covered into forward and sideways, by the way the body is pushing.
+    const vf = this.velocity.x * facing.x + this.velocity.z * facing.z;
+    const vs = this.velocity.x * -facing.z + this.velocity.z * facing.x;
+    const vl = Math.hypot(vf, vs);
+    this.forwardSpeed = vl > 1e-3 ? (vf / vl) * this.speed : 0;
+    this.sideSpeed = vl > 1e-3 ? (vs / vl) * this.speed : 0;
 
     // Standing in a bush hides you, and pushing through one rustles.
     this.inCover = false;

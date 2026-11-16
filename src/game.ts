@@ -198,7 +198,8 @@ export class Game {
     if (this.mode === "title") this.cam.yaw += dt * 0.04;
     this.woodsman.root.position.copy(this.player.position);
     this.woodsman.root.rotation.y = this.player.yaw;
-    this.woodsman.update(dt, { speed: 0, crouch: this.player.crouched ? 1 : 0, raise: 0, draw: 0, pitch: 0, nocked: this.quiver > 0 });
+    const w = this.ctx.wind.vector;
+    this.woodsman.update(dt, { speed: 0, crouch: this.player.crouched ? 1 : 0, raise: 0, draw: 0, pitch: 0, nocked: this.quiver > 0, wind: { x: w.x, z: w.z } });
     this.cam.update(dt, this.player.position, this.woodsman.crouchAmount, "free", this.ctx);
     this.arrows.update(dt, () => undefined);
   }
@@ -242,8 +243,11 @@ export class Game {
     this.woodsman.root.position.copy(this.player.position);
     this.woodsman.root.rotation.y = this.player.yaw;
     this.woodsman.root.visible = view !== "binoculars";
+    const wind = this.ctx.wind.vector;
     this.woodsman.update(dt, {
       speed: this.player.forwardSpeed,
+      side: this.player.sideSpeed,
+      wind: { x: wind.x, z: wind.z },
       crouch: this.player.crouched ? 1 : 0,
       raise: raised ? 1 : 0,
       draw: this.drawing ? this.draw : 0,

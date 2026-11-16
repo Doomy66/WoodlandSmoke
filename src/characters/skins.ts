@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { cloth, fur } from "../world/textures";
+import { fur } from "../world/textures";
 
 /**
  * Skinned bodies built in Blender (tools/blender/build_characters.py) and
@@ -9,9 +9,9 @@ import { cloth, fur } from "../world/textures";
  * already animates; the game keeps posing its own joint hierarchy, and the
  * skin copies those poses onto its bones every frame.
  */
-export type SkinName = "hunter" | "stag" | "hind" | "boar" | "rabbit";
+export type SkinName = "stag" | "hind" | "boar" | "rabbit";
 
-const NAMES: SkinName[] = ["hunter", "stag", "hind", "boar", "rabbit"];
+const NAMES: SkinName[] = ["stag", "hind", "boar", "rabbit"];
 const templates = new Map<SkinName, THREE.Object3D>();
 
 /** Fetch every body. Any that fail to load fall back to the built-in shapes. */
@@ -54,7 +54,7 @@ export class Skin {
   readonly mesh: THREE.SkinnedMesh;
   private readonly pairs: { bone: THREE.Bone; joint: THREE.Object3D; offset: THREE.Matrix4 }[] = [];
 
-  constructor(name: SkinName, root: THREE.Object3D, joints: Record<string, THREE.Object3D>, roughness = 0.9, grain: "fur" | "wool" = "fur") {
+  constructor(name: SkinName, root: THREE.Object3D, joints: Record<string, THREE.Object3D>, roughness = 0.9) {
     const template = templates.get(name);
     if (!template) throw new Error(`no skin loaded for ${name}`);
     stripBody(root);
@@ -66,7 +66,7 @@ export class Skin {
     body.traverse((o) => { if (o instanceof THREE.SkinnedMesh) found = o; });
     if (!found) throw new Error(`${name} has no skinned mesh`);
     this.mesh = found;
-    this.mesh.material = grained(roughness, grain === "fur" ? fur() : cloth("wool"), grain === "fur" ? 22 : 30);
+    this.mesh.material = grained(roughness, fur(), 22);
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
     // Its bounds move with the bones; the whole animal is hidden when far off instead.
@@ -103,7 +103,7 @@ export class Skin {
 const materials = new Map<string, THREE.MeshStandardMaterial>();
 
 /**
- * Vertex colours with a fine grain of fur or weave over them. The bodies
+ * Vertex colours with a fine grain of fur over them. The bodies
  * have no UVs, so the grain is projected from three sides in the body's own
  * space and blended by the surface's facing; it moves with the skin.
  */
